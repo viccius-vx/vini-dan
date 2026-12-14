@@ -1000,28 +1000,6 @@
     renderStickerPicker();
     updateHistoryControls();
     new ResizeObserver(updateHistoryControls).observe(messagesEl);
-    /* LAYOUT_TEST_START */
-    if (location.hash === '#layout-test') {
-      joinOverlay.classList.add('hidden');
-      messageInput.disabled = false;
-      sendBtn.disabled = false;
-      stickerBtn.disabled = false;
-      const base = Date.now() - 90 * 60000;
-      for (let i = 1; i <= 80; i++) {
-        addMessage({
-          id: `layout-${i}`,
-          client_id: i % 2 ? state.clientId : 'layout-visitor',
-          name: i % 2 ? 'Você' : 'Visitante',
-          text: `Mensagem de teste número ${i} para validar a rolagem do histórico.`,
-          type: i % 13 === 0 ? 'sticker' : 'text',
-          sticker_id: i % 13 === 0 ? 'uau' : null,
-          created_at: new Date(base + i * 60000).toISOString()
-        });
-      }
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-      updateHistoryControls();
-    }
-    /* LAYOUT_TEST_END */
     if (state.name) nameInput.select(); else nameInput.focus();
   </script>
 </body>
