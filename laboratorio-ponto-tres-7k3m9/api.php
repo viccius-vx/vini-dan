@@ -8,8 +8,8 @@ header('X-Robots-Tag: noindex, nofollow, noarchive');
 
 const MAX_PARTICIPANTS = 3;
 const ACTIVE_WINDOW = 120;
-const MAX_MESSAGES = 200;
-const MESSAGE_RETENTION = 604800;
+const MAX_MESSAGES = 500;
+const MESSAGE_RETENTION = 2592000;
 
 function respond(array $payload, int $status = 200)
 {
@@ -99,6 +99,8 @@ function public_state(array $state, ?string $after = null): array
             'client_id' => $message['client_id'],
             'name' => $message['name'],
             'text' => $message['text'],
+            'type' => $message['type'] ?? 'text',
+            'sticker_id' => $message['sticker_id'] ?? null,
             'created_at' => $message['created_at']
         ], $messages)
     ];
@@ -170,8 +172,20 @@ try {
         $response = ['ok' => true] + public_state($state, $after);
     } elseif ($action === 'message') {
         $clientId = clean_text((string) ($data['client_id'] ?? ''), 50);
+        $type = clean_text((string) ($data['type'] ?? 'text'), 12);
         $text = clean_text((string) ($data['text'] ?? ''), 800);
-        if ($text === '') throw new InvalidArgumentException('A mensagem está vazia.');
+        $stickerId = clean_text((string) ($data['sticker_id'] ?? ''), 20);
+        $allowedStickers = ['amei', 'risada', 'valeu', 'uau', 'oi', 'boa', 'partiu', 'perfeito'];
+        if ($type === 'sticker') {
+            if (!in_array($stickerId, $allowedStickers, true)) {
+                throw new InvalidArgumentException('Figurinha inválida.');
+            }
+            $text = '';
+        } else {
+            $type = 'text';
+            $stickerId = '';
+            if ($text === '') throw new InvalidArgumentException('A mensagem está vazia.');
+        }
 
         $sender = null;
         foreach ($state['participants'] as &$person) {
@@ -193,6 +207,8 @@ try {
             'client_id' => $clientId,
             'name' => $sender['name'],
             'text' => $text,
+            'type' => $type,
+            'sticker_id' => $stickerId !== '' ? $stickerId : null,
             'created_at' => gmdate('c', $timestamp),
             'timestamp' => $timestamp
         ];

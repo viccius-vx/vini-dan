@@ -155,6 +155,7 @@
     }
 
     .chat { min-width: 0; display: grid; grid-template-rows: auto 1fr auto; }
+    .chat { position: relative; }
 
     .chat-header {
       min-height: 84px;
@@ -184,8 +185,38 @@
       padding: 26px 24px 18px;
       overflow-y: auto;
       overscroll-behavior: contain;
-      scrollbar-width: thin;
-      scrollbar-color: #344054 transparent;
+      scrollbar-gutter: stable;
+      scrollbar-width: auto;
+      scrollbar-color: #475467 rgba(255,255,255,.025);
+    }
+
+    .messages::-webkit-scrollbar { width: 11px; }
+    .messages::-webkit-scrollbar-track { background: rgba(255,255,255,.025); }
+    .messages::-webkit-scrollbar-thumb {
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background: #475467;
+      background-clip: padding-box;
+    }
+    .messages::-webkit-scrollbar-thumb:hover { background: #667085; background-clip: padding-box; }
+
+    .day-divider {
+      margin: 22px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #667085;
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .day-divider::before, .day-divider::after {
+      height: 1px;
+      flex: 1;
+      content: "";
+      background: var(--line);
     }
 
     .welcome {
@@ -238,14 +269,51 @@
       background: linear-gradient(135deg, #7c3aed, #6d28d9);
     }
 
+    .sticker-message {
+      width: 126px;
+      min-height: 126px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 34px 34px 34px 12px;
+      background: linear-gradient(145deg, var(--sticker-a), var(--sticker-b));
+      box-shadow: 0 16px 34px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.22);
+      transform: rotate(-1deg);
+    }
+
+    .mine .sticker-message { border-radius: 34px 12px 34px 34px; transform: rotate(1deg); }
+    .sticker-emoji { font-size: 3.7rem; line-height: 1; filter: drop-shadow(0 5px 7px rgba(0,0,0,.18)); }
+    .sticker-label { margin-top: 6px; color: white; font-size: .78rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }
+
+    .jump-latest {
+      position: absolute;
+      right: 26px;
+      bottom: 106px;
+      z-index: 6;
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--text);
+      background: #1d2939;
+      box-shadow: 0 10px 30px rgba(0,0,0,.3);
+      font-size: .8rem;
+      font-weight: 800;
+    }
+
+    .jump-latest[hidden] { display: none; }
+
     .composer-wrap {
+      position: relative;
       padding: 14px 20px 20px;
       border-top: 1px solid var(--line);
     }
 
     .composer {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: auto 1fr auto;
       align-items: end;
       gap: 10px;
       padding: 8px 8px 8px 15px;
@@ -284,6 +352,56 @@
     }
 
     .send-btn:disabled { cursor: not-allowed; opacity: .42; }
+
+    .sticker-btn {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 13px;
+      color: #d0d5dd;
+      background: transparent;
+      font-size: 1.35rem;
+    }
+
+    .sticker-btn:hover, .sticker-btn[aria-expanded="true"] { color: white; background: rgba(255,255,255,.07); }
+
+    .sticker-picker {
+      position: absolute;
+      left: 20px;
+      bottom: calc(100% - 5px);
+      z-index: 10;
+      width: min(354px, calc(100vw - 32px));
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #161c2d;
+      box-shadow: var(--shadow);
+    }
+
+    .sticker-picker[hidden] { display: none; }
+    .sticker-picker-title { margin: 0 0 11px; color: var(--muted); font-size: .77rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .sticker-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+    .sticker-option {
+      min-width: 0;
+      aspect-ratio: 1;
+      padding: 6px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      color: white;
+      background: linear-gradient(145deg, var(--sticker-a), var(--sticker-b));
+      transition: transform .15s ease, filter .15s ease;
+    }
+
+    .sticker-option:hover { transform: translateY(-2px) scale(1.03); filter: brightness(1.08); }
+    .sticker-option span:first-child { font-size: 2rem; line-height: 1; }
+    .sticker-option span:last-child { margin-top: 4px; font-size: .58rem; font-weight: 900; text-transform: uppercase; }
 
     .composer-help { margin: 7px 4px 0; color: #667085; font-size: .76rem; }
 
@@ -375,6 +493,8 @@
       .messages { padding: 20px 14px 12px; }
       .message-block { max-width: 88%; }
       .composer-wrap { padding: 10px 12px 14px; }
+      .sticker-picker { left: 12px; }
+      .jump-latest { right: 16px; bottom: 96px; }
       .join-card { padding: 26px 22px; }
     }
   </style>
@@ -414,8 +534,15 @@
         </div>
       </div>
 
+      <button class="jump-latest" id="jumpLatest" type="button" hidden>Mensagens recentes</button>
+
       <div class="composer-wrap">
+        <div class="sticker-picker" id="stickerPicker" hidden>
+          <p class="sticker-picker-title">Figurinhas</p>
+          <div class="sticker-grid" id="stickerGrid"></div>
+        </div>
         <form class="composer" id="messageForm">
+          <button class="sticker-btn" id="stickerBtn" type="button" aria-label="Abrir figurinhas" aria-expanded="false" disabled>☺</button>
           <textarea id="messageInput" rows="1" maxlength="800" placeholder="Escreva uma mensagem…" aria-label="Mensagem" disabled></textarea>
           <button class="send-btn" id="sendBtn" type="submit" aria-label="Enviar mensagem" disabled>↵</button>
         </form>
@@ -441,6 +568,17 @@
   <script>
     const API = './api.php';
     const colors = ['#7c3aed', '#0891b2', '#db2777', '#059669', '#d97706'];
+    const stickers = [
+      { id: 'amei', emoji: '😍', label: 'Amei', a: '#ec4899', b: '#be185d' },
+      { id: 'risada', emoji: '😂', label: 'Risada', a: '#f59e0b', b: '#d97706' },
+      { id: 'valeu', emoji: '🙏', label: 'Valeu', a: '#8b5cf6', b: '#6d28d9' },
+      { id: 'uau', emoji: '🤩', label: 'Uau', a: '#06b6d4', b: '#0e7490' },
+      { id: 'oi', emoji: '👋', label: 'Oi', a: '#22c55e', b: '#15803d' },
+      { id: 'boa', emoji: '👏', label: 'Boa', a: '#f97316', b: '#c2410c' },
+      { id: 'partiu', emoji: '🚀', label: 'Partiu', a: '#3b82f6', b: '#1d4ed8' },
+      { id: 'perfeito', emoji: '✨', label: 'Perfeito', a: '#a855f7', b: '#7e22ce' }
+    ];
+    const stickerMap = new Map(stickers.map(sticker => [sticker.id, sticker]));
     const state = {
       clientId: localStorage.getItem('ponto3-client') || crypto.randomUUID(),
       name: localStorage.getItem('ponto3-name') || '',
@@ -466,6 +604,10 @@
     const messageForm = $('#messageForm');
     const messageInput = $('#messageInput');
     const sendBtn = $('#sendBtn');
+    const stickerBtn = $('#stickerBtn');
+    const stickerPicker = $('#stickerPicker');
+    const stickerGrid = $('#stickerGrid');
+    const jumpLatest = $('#jumpLatest');
     const leaveBtn = $('#leaveBtn');
     const toast = $('#toast');
 
@@ -538,11 +680,42 @@
       return new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
     }
 
+    function dayKey(iso) {
+      const date = new Date(iso);
+      return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    }
+
+    function dayLabel(iso) {
+      const date = new Date(iso);
+      const today = new Date();
+      const yesterday = new Date();
+      yesterday.setDate(today.getDate() - 1);
+      if (date.toDateString() === today.toDateString()) return 'Hoje';
+      if (date.toDateString() === yesterday.toDateString()) return 'Ontem';
+      return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }).format(date);
+    }
+
+    function appendDayDivider(iso) {
+      const key = dayKey(iso);
+      if (state.lastRenderedDay === key) return;
+      state.lastRenderedDay = key;
+      const divider = document.createElement('div');
+      divider.className = 'day-divider';
+      divider.textContent = dayLabel(iso);
+      messagesEl.append(divider);
+    }
+
+    function scrollToLatest() {
+      messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'smooth' });
+      jumpLatest.hidden = true;
+    }
+
     function addMessage(message) {
       if (state.messages.has(message.id)) return;
       state.messages.set(message.id, true);
       welcome.hidden = true;
       const nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 120;
+      appendDayDivider(message.created_at);
       const row = document.createElement('article');
       row.className = 'message-row' + (message.client_id === state.clientId ? ' mine' : '');
       const block = document.createElement('div');
@@ -554,14 +727,35 @@
       const time = document.createElement('time');
       time.dateTime = message.created_at;
       time.textContent = formatTime(message.created_at);
-      const bubble = document.createElement('div');
-      bubble.className = 'bubble';
-      bubble.textContent = message.text;
+      let content;
+      if (message.type === 'sticker' && stickerMap.has(message.sticker_id)) {
+        const sticker = stickerMap.get(message.sticker_id);
+        content = document.createElement('div');
+        content.className = 'sticker-message';
+        content.style.setProperty('--sticker-a', sticker.a);
+        content.style.setProperty('--sticker-b', sticker.b);
+        const emoji = document.createElement('span');
+        emoji.className = 'sticker-emoji';
+        emoji.textContent = sticker.emoji;
+        const label = document.createElement('span');
+        label.className = 'sticker-label';
+        label.textContent = sticker.label;
+        content.append(emoji, label);
+      } else {
+        content = document.createElement('div');
+        content.className = 'bubble';
+        content.textContent = message.text;
+      }
       meta.append(name, time);
-      block.append(meta, bubble);
+      block.append(meta, content);
       row.append(block);
       messagesEl.append(row);
-      if (nearBottom || message.client_id === state.clientId) messagesEl.scrollTop = messagesEl.scrollHeight;
+      if (nearBottom || message.client_id === state.clientId) {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        jumpLatest.hidden = true;
+      } else {
+        jumpLatest.hidden = false;
+      }
     }
 
     function renderState(payload) {
@@ -595,6 +789,7 @@
         joinOverlay.classList.add('hidden');
         messageInput.disabled = false;
         sendBtn.disabled = false;
+        stickerBtn.disabled = false;
         renderState(payload);
         messageInput.focus();
         clearInterval(state.polling);
@@ -611,6 +806,9 @@
       clearInterval(state.polling);
       messageInput.disabled = true;
       sendBtn.disabled = true;
+      stickerBtn.disabled = true;
+      stickerPicker.hidden = true;
+      stickerBtn.setAttribute('aria-expanded', 'false');
       joinOverlay.classList.remove('hidden');
       joinError.textContent = reason;
     }
@@ -647,6 +845,42 @@
       }
     });
 
+    async function sendSticker(stickerId) {
+      if (!state.joined || !stickerMap.has(stickerId)) return;
+      stickerBtn.disabled = true;
+      stickerPicker.hidden = true;
+      stickerBtn.setAttribute('aria-expanded', 'false');
+      try {
+        const payload = await request('message', {
+          method: 'POST',
+          data: { client_id: state.clientId, type: 'sticker', sticker_id: stickerId }
+        });
+        addMessage(payload.message);
+      } catch (error) {
+        showToast(error.message);
+      } finally {
+        stickerBtn.disabled = false;
+      }
+    }
+
+    function renderStickerPicker() {
+      stickers.forEach(sticker => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'sticker-option';
+        button.style.setProperty('--sticker-a', sticker.a);
+        button.style.setProperty('--sticker-b', sticker.b);
+        button.setAttribute('aria-label', `Enviar figurinha ${sticker.label}`);
+        const emoji = document.createElement('span');
+        emoji.textContent = sticker.emoji;
+        const label = document.createElement('span');
+        label.textContent = sticker.label;
+        button.append(emoji, label);
+        button.addEventListener('click', () => sendSticker(sticker.id));
+        stickerGrid.append(button);
+      });
+    }
+
     messageInput.addEventListener('keydown', event => {
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
@@ -660,6 +894,22 @@
     });
 
     leaveBtn.addEventListener('click', leave);
+    jumpLatest.addEventListener('click', scrollToLatest);
+    messagesEl.addEventListener('scroll', () => {
+      const nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 80;
+      if (nearBottom) jumpLatest.hidden = true;
+    });
+    stickerBtn.addEventListener('click', () => {
+      const willOpen = stickerPicker.hidden;
+      stickerPicker.hidden = !willOpen;
+      stickerBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+    document.addEventListener('click', event => {
+      if (!stickerPicker.hidden && !stickerPicker.contains(event.target) && event.target !== stickerBtn) {
+        stickerPicker.hidden = true;
+        stickerBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
 
     window.addEventListener('beforeunload', () => {
       if (!state.joined) return;
@@ -668,6 +918,7 @@
     });
 
     renderPeople([]);
+    renderStickerPicker();
     if (state.name) nameInput.select(); else nameInput.focus();
   </script>
 </body>
