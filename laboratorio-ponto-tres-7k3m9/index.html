@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="Ponto Três — conversa aberta para até três participantes.">
+  <title>Ponto Três — chat aberto</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080b14;
+      --panel: rgba(17, 22, 38, .82);
+      --panel-strong: #111626;
+      --line: rgba(255,255,255,.09);
+      --text: #f8fafc;
+      --muted: #98a2b3;
+      --accent: #8b5cf6;
+      --accent-2: #22d3ee;
+      --success: #34d399;
+      --danger: #fb7185;
+      --shadow: 0 24px 80px rgba(0,0,0,.42);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 12%, rgba(139,92,246,.18), transparent 32rem),
+        radial-gradient(circle at 88% 88%, rgba(34,211,238,.12), transparent 30rem),
+        var(--bg);
+      font: 16px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      height: min(820px, calc(100vh - 32px));
+      margin: 16px auto;
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .sidebar {
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--line);
+      background: rgba(8,11,20,.48);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 10px 30px rgba(139,92,246,.28);
+      font-weight: 900;
+      letter-spacing: -.08em;
+    }
+
+    .brand h1 { margin: 0; font-size: 1.08rem; letter-spacing: -.02em; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: .88rem; }
+
+    .room-card {
+      margin-top: 34px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255,255,255,.035);
+    }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .room-title { margin: 0; font-size: 1.05rem; }
+
+    .room-status {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 16px rgba(52,211,153,.7);
+    }
+
+    .people { margin-top: 28px; }
+    .people-list { display: grid; gap: 10px; margin-top: 13px; }
+
+    .person, .empty-seat {
+      min-height: 48px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border-radius: 14px;
+    }
+
+    .person { background: rgba(255,255,255,.045); }
+    .empty-seat { color: #667085; border: 1px dashed rgba(255,255,255,.08); }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: white;
+      background: var(--avatar, #475467);
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .person strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .person small { color: var(--muted); }
+
+    .sidebar-note {
+      margin-top: auto;
+      padding-top: 24px;
+      color: #667085;
+      font-size: .78rem;
+    }
+
+    .chat { min-width: 0; display: grid; grid-template-rows: auto 1fr auto; }
+
+    .chat-header {
+      min-height: 84px;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .chat-header h2 { margin: 0; font-size: 1.04rem; }
+    .chat-header p { margin: 3px 0 0; color: var(--muted); font-size: .86rem; }
+
+    .leave-btn {
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .leave-btn:hover { color: var(--text); background: rgba(255,255,255,.05); }
+
+    .messages {
+      min-height: 0;
+      padding: 26px 24px 18px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #344054 transparent;
+    }
+
+    .welcome {
+      max-width: 490px;
+      margin: 10vh auto 0;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .welcome-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 16px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255,255,255,.035);
+      font-size: 1.5rem;
+    }
+
+    .welcome strong { color: var(--text); }
+
+    .message-row { display: flex; margin: 0 0 15px; }
+    .message-row.mine { justify-content: flex-end; }
+    .message-block { max-width: min(72%, 620px); }
+
+    .message-meta {
+      margin: 0 8px 5px;
+      display: flex;
+      gap: 8px;
+      color: var(--muted);
+      font-size: .76rem;
+    }
+
+    .mine .message-meta { justify-content: flex-end; }
+
+    .bubble {
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 7px 18px 18px 18px;
+      background: rgba(255,255,255,.055);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .mine .bubble {
+      border-color: transparent;
+      border-radius: 18px 7px 18px 18px;
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    }
+
+    .composer-wrap {
+      padding: 14px 20px 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .composer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 10px;
+      padding: 8px 8px 8px 15px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,.04);
+    }
+
+    .composer:focus-within { border-color: rgba(139,92,246,.7); box-shadow: 0 0 0 4px rgba(139,92,246,.09); }
+
+    textarea {
+      width: 100%;
+      min-height: 28px;
+      max-height: 120px;
+      padding: 5px 0;
+      resize: none;
+      border: 0;
+      outline: 0;
+      color: var(--text);
+      background: transparent;
+    }
+
+    textarea::placeholder { color: #667085; }
+
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 14px;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), #6d28d9);
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .send-btn:disabled { cursor: not-allowed; opacity: .42; }
+
+    .composer-help { margin: 7px 4px 0; color: #667085; font-size: .76rem; }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(5,7,12,.76);
+      backdrop-filter: blur(13px);
+    }
+
+    .overlay.hidden { display: none; }
+
+    .join-card {
+      width: min(440px, 100%);
+      padding: 32px;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: #111626;
+      box-shadow: var(--shadow);
+    }
+
+    .join-card .brand-mark { margin-bottom: 24px; }
+    .join-card h2 { margin: 0 0 8px; font-size: 1.65rem; letter-spacing: -.04em; }
+    .join-card > p { margin: 0 0 25px; color: var(--muted); }
+
+    .field-label { display: block; margin-bottom: 8px; font-size: .88rem; font-weight: 700; }
+
+    .name-input {
+      width: 100%;
+      height: 52px;
+      padding: 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      outline: 0;
+      color: var(--text);
+      background: rgba(255,255,255,.04);
+    }
+
+    .name-input:focus { border-color: rgba(139,92,246,.75); box-shadow: 0 0 0 4px rgba(139,92,246,.1); }
+
+    .join-btn {
+      width: 100%;
+      height: 52px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 14px;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), #6d28d9);
+      font-weight: 800;
+    }
+
+    .join-btn:disabled { opacity: .55; cursor: wait; }
+
+    .error {
+      min-height: 22px;
+      margin: 11px 0 0;
+      color: var(--danger);
+      font-size: .86rem;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 30;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--text);
+      background: #1d2939;
+      box-shadow: var(--shadow);
+      transform: translate(-50%, 20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s ease;
+    }
+
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    @media (max-width: 760px) {
+      body { overflow: auto; }
+      .shell { width: 100%; height: 100dvh; margin: 0; grid-template-columns: 1fr; border: 0; border-radius: 0; }
+      .sidebar { display: none; }
+      .chat-header { min-height: 72px; padding: 14px 16px; }
+      .messages { padding: 20px 14px 12px; }
+      .message-block { max-width: 88%; }
+      .composer-wrap { padding: 10px 12px 14px; }
+      .join-card { padding: 26px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell" aria-label="Chat Ponto Três">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">3</div>
+        <div><h1>Ponto Três</h1><p>Conversa aberta</p></div>
+      </div>
+
+      <section class="room-card">
+        <p class="eyebrow">Ambiente</p>
+        <h2 class="room-title">Sala principal</h2>
+        <div class="room-status"><span class="status-dot"></span><span id="connectionLabel">Conectando…</span></div>
+      </section>
+
+      <section class="people">
+        <p class="eyebrow">Participantes <span id="seatCount">0/3</span></p>
+        <div class="people-list" id="peopleList"></div>
+      </section>
+
+      <p class="sidebar-note">Página experimental isolada das páginas comerciais. Até três pessoas podem permanecer conectadas ao mesmo tempo.</p>
+    </aside>
+
+    <section class="chat">
+      <header class="chat-header">
+        <div><h2>Conversa aberta</h2><p id="mobileStatus">Aguardando participantes</p></div>
+        <button class="leave-btn" id="leaveBtn" type="button">Sair</button>
+      </header>
+
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon">•••</div>
+          <p><strong>A conversa começa aqui.</strong><br>Entre com seu nome e envie a primeira mensagem.</p>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <form class="composer" id="messageForm">
+          <textarea id="messageInput" rows="1" maxlength="800" placeholder="Escreva uma mensagem…" aria-label="Mensagem" disabled></textarea>
+          <button class="send-btn" id="sendBtn" type="submit" aria-label="Enviar mensagem" disabled>↵</button>
+        </form>
+        <p class="composer-help">Enter envia · Shift + Enter quebra a linha</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="joinOverlay">
+    <form class="join-card" id="joinForm">
+      <div class="brand-mark">3</div>
+      <h2>Entre na conversa</h2>
+      <p>Informe como as outras pessoas devem identificar você. Não é necessário criar uma conta.</p>
+      <label class="field-label" for="nameInput">Seu nome</label>
+      <input class="name-input" id="nameInput" maxlength="30" minlength="2" autocomplete="name" placeholder="Ex.: Ana" required>
+      <button class="join-btn" id="joinBtn" type="submit">Entrar no chat</button>
+      <p class="error" id="joinError" role="alert"></p>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const API = './api.php';
+    const colors = ['#7c3aed', '#0891b2', '#db2777', '#059669', '#d97706'];
+    const state = {
+      clientId: localStorage.getItem('ponto3-client') || crypto.randomUUID(),
+      name: localStorage.getItem('ponto3-name') || '',
+      joined: false,
+      lastMessageId: null,
+      polling: null,
+      messages: new Map()
+    };
+    localStorage.setItem('ponto3-client', state.clientId);
+
+    const $ = (selector) => document.querySelector(selector);
+    const joinOverlay = $('#joinOverlay');
+    const joinForm = $('#joinForm');
+    const nameInput = $('#nameInput');
+    const joinBtn = $('#joinBtn');
+    const joinError = $('#joinError');
+    const messagesEl = $('#messages');
+    const welcome = $('#welcome');
+    const peopleList = $('#peopleList');
+    const seatCount = $('#seatCount');
+    const connectionLabel = $('#connectionLabel');
+    const mobileStatus = $('#mobileStatus');
+    const messageForm = $('#messageForm');
+    const messageInput = $('#messageInput');
+    const sendBtn = $('#sendBtn');
+    const leaveBtn = $('#leaveBtn');
+    const toast = $('#toast');
+
+    nameInput.value = state.name;
+
+    function avatarColor(name) {
+      let hash = 0;
+      for (const char of name) hash = ((hash << 5) - hash) + char.charCodeAt(0);
+      return colors[Math.abs(hash) % colors.length];
+    }
+
+    function initials(name) {
+      return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('');
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    async function request(action, options = {}) {
+      const config = { method: options.method || 'GET', headers: { 'Accept': 'application/json' } };
+      let url = `${API}?action=${encodeURIComponent(action)}`;
+      if (config.method === 'GET') {
+        const params = new URLSearchParams(options.data || {});
+        if ([...params].length) url += `&${params}`;
+      } else {
+        config.headers['Content-Type'] = 'application/json';
+        config.body = JSON.stringify(options.data || {});
+      }
+      const response = await fetch(url, config);
+      const payload = await response.json().catch(() => ({ ok: false, error: 'Resposta inválida do servidor.' }));
+      if (!response.ok || !payload.ok) throw new Error(payload.error || 'Não foi possível concluir a operação.');
+      return payload;
+    }
+
+    function renderPeople(people = []) {
+      peopleList.innerHTML = '';
+      people.forEach(person => {
+        const item = document.createElement('div');
+        item.className = 'person';
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar';
+        avatar.style.setProperty('--avatar', avatarColor(person.name));
+        avatar.textContent = initials(person.name);
+        const info = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = person.name + (person.id === state.clientId ? ' (você)' : '');
+        const small = document.createElement('small');
+        small.textContent = 'online agora';
+        info.append(strong, small);
+        item.append(avatar, info);
+        peopleList.append(item);
+      });
+      for (let i = people.length; i < 3; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-seat';
+        empty.innerHTML = '<span class="avatar">+</span><span>Lugar disponível</span>';
+        peopleList.append(empty);
+      }
+      seatCount.textContent = `${people.length}/3`;
+      const text = people.length === 1 ? '1 pessoa conectada' : `${people.length} pessoas conectadas`;
+      connectionLabel.textContent = text;
+      mobileStatus.textContent = text;
+    }
+
+    function formatTime(iso) {
+      return new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+    }
+
+    function addMessage(message) {
+      if (state.messages.has(message.id)) return;
+      state.messages.set(message.id, true);
+      welcome.hidden = true;
+      const nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 120;
+      const row = document.createElement('article');
+      row.className = 'message-row' + (message.client_id === state.clientId ? ' mine' : '');
+      const block = document.createElement('div');
+      block.className = 'message-block';
+      const meta = document.createElement('div');
+      meta.className = 'message-meta';
+      const name = document.createElement('span');
+      name.textContent = message.name;
+      const time = document.createElement('time');
+      time.dateTime = message.created_at;
+      time.textContent = formatTime(message.created_at);
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = message.text;
+      meta.append(name, time);
+      block.append(meta, bubble);
+      row.append(block);
+      messagesEl.append(row);
+      if (nearBottom || message.client_id === state.clientId) messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function renderState(payload) {
+      renderPeople(payload.participants || []);
+      (payload.messages || []).forEach(addMessage);
+      if (payload.messages?.length) state.lastMessageId = payload.messages[payload.messages.length - 1].id;
+    }
+
+    async function poll() {
+      if (!state.joined) return;
+      try {
+        const payload = await request('state', { data: { client_id: state.clientId, after: state.lastMessageId || '' } });
+        renderState(payload);
+      } catch (error) {
+        if (/sessão|participante|lotada/i.test(error.message)) {
+          stopSession(error.message);
+        } else {
+          connectionLabel.textContent = 'Reconectando…';
+        }
+      }
+    }
+
+    async function join(name) {
+      joinBtn.disabled = true;
+      joinError.textContent = '';
+      try {
+        const payload = await request('join', { method: 'POST', data: { client_id: state.clientId, name } });
+        state.name = payload.me.name;
+        state.joined = true;
+        localStorage.setItem('ponto3-name', state.name);
+        joinOverlay.classList.add('hidden');
+        messageInput.disabled = false;
+        sendBtn.disabled = false;
+        renderState(payload);
+        messageInput.focus();
+        clearInterval(state.polling);
+        state.polling = setInterval(poll, 1600);
+      } catch (error) {
+        joinError.textContent = error.message;
+      } finally {
+        joinBtn.disabled = false;
+      }
+    }
+
+    function stopSession(reason = '') {
+      state.joined = false;
+      clearInterval(state.polling);
+      messageInput.disabled = true;
+      sendBtn.disabled = true;
+      joinOverlay.classList.remove('hidden');
+      joinError.textContent = reason;
+    }
+
+    async function leave() {
+      if (state.joined) {
+        try { await request('leave', { method: 'POST', data: { client_id: state.clientId } }); } catch (_) {}
+      }
+      stopSession('');
+    }
+
+    joinForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = nameInput.value.trim();
+      if (name.length < 2) return joinError.textContent = 'Digite um nome com pelo menos 2 caracteres.';
+      join(name);
+    });
+
+    messageForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text || !state.joined) return;
+      sendBtn.disabled = true;
+      try {
+        const payload = await request('message', { method: 'POST', data: { client_id: state.clientId, text } });
+        messageInput.value = '';
+        messageInput.style.height = 'auto';
+        addMessage(payload.message);
+      } catch (error) {
+        showToast(error.message);
+      } finally {
+        sendBtn.disabled = false;
+        messageInput.focus();
+      }
+    });
+
+    messageInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        messageForm.requestSubmit();
+      }
+    });
+
+    messageInput.addEventListener('input', () => {
+      messageInput.style.height = 'auto';
+      messageInput.style.height = `${Math.min(messageInput.scrollHeight, 120)}px`;
+    });
+
+    leaveBtn.addEventListener('click', leave);
+
+    window.addEventListener('beforeunload', () => {
+      if (!state.joined) return;
+      const body = new Blob([JSON.stringify({ client_id: state.clientId })], { type: 'application/json' });
+      navigator.sendBeacon(`${API}?action=leave`, body);
+    });
+
+    renderPeople([]);
+    if (state.name) nameInput.select(); else nameInput.focus();
+  </script>
+</body>
+</html>
