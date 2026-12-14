@@ -32,7 +32,7 @@ function clean_text(string $value, int $max): string {
 function text_length(string $value): int { return function_exists('mb_strlen') ? mb_strlen($value, 'UTF-8') : strlen($value); }
 function text_lower(string $value): string { return function_exists('mb_strtolower') ? mb_strtolower($value, 'UTF-8') : strtolower($value); }
 function valid_client_id(string $value): bool { return (bool) preg_match('/^[a-f0-9-]{20,50}$/i', $value); }
-function empty_state(): array { return ['participants' => [], 'messages' => [], 'rate_limits' => [], 'call_members' => [], 'call_signals' => []]; }
+function empty_state(): array { return ['participants' => [], 'messages' => [], 'rate_limits' => [], 'call_members' => [], 'call_signals' => [], 'music' => ['current'=>null,'queue'=>[],'votes'=>[]]]; }
 function normalize(array $state): array {
     $now = time(); $state += empty_state();
     $state['participants'] = array_values(array_filter(is_array($state['participants']) ? $state['participants'] : [], fn($p) => is_array($p) && isset($p['last_seen']) && $now - (int)$p['last_seen'] <= ACTIVE_WINDOW));
@@ -41,7 +41,15 @@ function normalize(array $state): array {
     $activeIds = array_column($state['participants'], 'id');
     $state['call_members'] = array_values(array_filter(is_array($state['call_members']) ? $state['call_members'] : [], fn($p) => is_array($p) && in_array($p['id'] ?? '', $activeIds, true) && $now - (int)($p['last_seen'] ?? 0) <= CALL_WINDOW));
     $state['call_signals'] = array_values(array_filter(is_array($state['call_signals']) ? $state['call_signals'] : [], fn($s) => is_array($s) && $now - (int)($s['timestamp'] ?? 0) <= 60));
+    if (!is_array($state['music'] ?? null)) $state['music']=['current'=>null,'queue'=>[],'votes'=>[]];
+    $state['music'] += ['current'=>null,'queue'=>[],'votes'=>[]];
+    $state['music']['queue']=array_values(array_slice(is_array($state['music']['queue'])?$state['music']['queue']:[],0,20));
+    $state['music']['votes']=array_values(array_intersect(is_array($state['music']['votes'])?$state['music']['votes']:[],$activeIds));
     return $state;
+}
+function public_music(array $state): array {
+    $count=count($state['participants']); $required=max(1,intdiv($count,2)+1);
+    return ['current'=>$state['music']['current'],'queue'=>$state['music']['queue'],'vote_count'=>count($state['music']['votes']),'votes'=>$state['music']['votes'],'required_votes'=>$required];
 }
 function public_message(array $m): array {
     return ['id'=>$m['id'],'client_id'=>$m['client_id'],'name'=>$m['name'],'text'=>$m['text']??'','type'=>$m['type']??'text','sticker_id'=>$m['sticker_id']??null,'media_path'=>$m['media_path']??null,'media_mime'=>$m['media_mime']??null,'sticker_label'=>$m['sticker_label']??null,'reply'=>$m['reply']??null,'created_at'=>$m['created_at']];
@@ -53,7 +61,7 @@ function public_state(array $state, ?string $after = null): array {
         foreach ($messages as $message) { if ($seen) $filtered[] = $message; if (($message['id']??'') === $after) $seen = true; }
         if ($seen) $messages = $filtered;
     }
-    return ['participants'=>array_map(fn($p)=>['id'=>$p['id'],'name'=>$p['name']],$state['participants']),'call_members'=>array_map(fn($p)=>['id'=>$p['id'],'name'=>$p['name']],$state['call_members']),'messages'=>array_map('public_message',$messages)];
+    return ['participants'=>array_map(fn($p)=>['id'=>$p['id'],'name'=>$p['name']],$state['participants']),'call_members'=>array_map(fn($p)=>['id'=>$p['id'],'name'=>$p['name']],$state['call_members']),'music'=>public_music($state),'messages'=>array_map('public_message',$messages)];
 }
 function active_sender(array &$state, string $clientId): ?array {
     foreach ($state['participants'] as &$person) {
@@ -69,6 +77,21 @@ function media_directory(): string {
 function call_member_index(array $state, string $id): ?int {
     foreach ($state['call_members'] as $i=>$p) if (($p['id']??'')===$id) return $i;
     return null;
+}
+function youtube_id(string $url): ?string {
+    $parts=parse_url(trim($url)); if (!is_array($parts)) return null;
+    $host=text_lower((string)($parts['host']??'')); $host=preg_replace('/^www\./','',$host)??$host; $path=(string)($parts['path']??'');
+    if ($host==='youtu.be' && preg_match('#^/([A-Za-z0-9_-]{11})#',$path,$m)) return $m[1];
+    if ($host!=='youtube.com' && !str_ends_with($host,'.youtube.com')) return null;
+    if ($path==='/watch') { parse_str((string)($parts['query']??''),$query); $id=(string)($query['v']??''); return preg_match('/^[A-Za-z0-9_-]{11}$/',$id)?$id:null; }
+    if (preg_match('#^/(?:shorts|embed)/([A-Za-z0-9_-]{11})#',$path,$m)) return $m[1];
+    return null;
+}
+function advance_music(array &$state): void {
+    $next=array_shift($state['music']['queue']);
+    if (is_array($next)) { $next['started_at']=time(); $state['music']['current']=$next; }
+    else $state['music']['current']=null;
+    $state['music']['votes']=[];
 }
 
 $storageDir=__DIR__.DIRECTORY_SEPARATOR.'storage';
@@ -123,6 +146,24 @@ try {
         if ($replyTo!=='') foreach ($state['messages'] as $c) if (($c['id']??'')===$replyTo) { $summary=$c['text']??''; if ($summary==='') $summary=match($c['type']??''){ 'image'=>'📷 Foto','audio'=>'🎤 Áudio','custom_sticker'=>'Figurinha personalizada',default=>'Figurinha' }; $reply=['id'=>$c['id'],'name'=>$c['name'],'text'=>clean_text($summary,120)]; break; }
         $timestamp=time(); $message=['id'=>bin2hex(random_bytes(8)),'client_id'=>$clientId,'name'=>$sender['name'],'text'=>$text,'type'=>$type,'sticker_id'=>$stickerId!==''?$stickerId:null,'media_path'=>$mediaPath,'media_mime'=>$mediaMime!==''?$mediaMime:null,'sticker_label'=>$stickerLabel!==''?$stickerLabel:null,'reply'=>$reply,'created_at'=>gmdate('c',$timestamp),'timestamp'=>$timestamp];
         $state['messages'][]=$message; $state['messages']=array_slice($state['messages'],-MAX_MESSAGES); $state['rate_limits'][$clientId]=microtime(true); $changed=true; $response=['ok'=>true,'message'=>public_message($message)];
+    } elseif ($action==='music_add') {
+        $clientId=clean_text((string)($data['client_id']??''),50); $url=clean_text((string)($data['url']??''),500); $sender=active_sender($state,$clientId);
+        if ($sender===null) throw new RuntimeException('Sua sessão expirou. Entre novamente.');
+        $videoId=youtube_id($url); if ($videoId===null) throw new InvalidArgumentException('Cole um link válido de vídeo do YouTube.');
+        $item=['id'=>bin2hex(random_bytes(8)),'video_id'=>$videoId,'url'=>'https://www.youtube.com/watch?v='.$videoId,'added_by'=>$sender['name'],'added_by_id'=>$clientId,'added_at'=>gmdate('c')];
+        if ($state['music']['current']===null) { $item['started_at']=time(); $state['music']['current']=$item; $state['music']['votes']=[]; }
+        else { if (count($state['music']['queue'])>=20) throw new RuntimeException('A fila de músicas está cheia.'); $state['music']['queue'][]=$item; }
+        $changed=true; $response=['ok'=>true,'music'=>public_music($state)];
+    } elseif ($action==='music_vote') {
+        $clientId=clean_text((string)($data['client_id']??''),50); if (active_sender($state,$clientId)===null) throw new RuntimeException('Sua sessão expirou. Entre novamente.');
+        if ($state['music']['current']===null) throw new RuntimeException('Não há música tocando agora.');
+        if (!in_array($clientId,$state['music']['votes'],true)) $state['music']['votes'][]=$clientId;
+        $required=max(1,intdiv(count($state['participants']),2)+1); $skipped=count($state['music']['votes'])>=$required; if ($skipped) advance_music($state);
+        $changed=true; $response=['ok'=>true,'skipped'=>$skipped,'music'=>public_music($state)];
+    } elseif ($action==='music_end') {
+        $clientId=clean_text((string)($data['client_id']??''),50); $itemId=clean_text((string)($data['item_id']??''),40); if (active_sender($state,$clientId)===null) throw new RuntimeException('Sua sessão expirou. Entre novamente.');
+        if (($state['music']['current']['id']??'')===$itemId) { advance_music($state); $changed=true; }
+        $response=['ok'=>true,'music'=>public_music($state)];
     } elseif ($action==='call_join' || $action==='call_poll') {
         $clientId=clean_text((string)($data['client_id']??($_GET['client_id']??'')),50); $sender=active_sender($state,$clientId);
         if ($sender===null) throw new RuntimeException('Sua sessão expirou. Entre novamente.');
