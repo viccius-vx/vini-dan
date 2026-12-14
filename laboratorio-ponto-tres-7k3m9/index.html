@@ -24,11 +24,12 @@
 
     * { box-sizing: border-box; }
 
-    html, body { min-height: 100%; }
+    html, body { width: 100%; height: 100%; min-height: 0; overflow: hidden; }
 
     body {
       margin: 0;
-      min-height: 100vh;
+      height: 100%;
+      min-height: 0;
       color: var(--text);
       background:
         radial-gradient(circle at 12% 12%, rgba(139,92,246,.18), transparent 32rem),
@@ -43,7 +44,8 @@
 
     .shell {
       width: min(1180px, calc(100% - 32px));
-      height: min(820px, calc(100vh - 32px));
+      height: min(820px, calc(100dvh - 32px));
+      min-height: 0;
       margin: 16px auto;
       display: grid;
       grid-template-columns: 290px 1fr;
@@ -56,6 +58,8 @@
     }
 
     .sidebar {
+      min-height: 0;
+      overflow: hidden;
       padding: 28px 22px;
       display: flex;
       flex-direction: column;
@@ -154,10 +158,19 @@
       font-size: .78rem;
     }
 
-    .chat { min-width: 0; display: grid; grid-template-rows: auto 1fr auto; }
-    .chat { position: relative; }
+    .chat {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: 84px minmax(0, 1fr) auto;
+    }
 
     .chat-header {
+      position: relative;
+      z-index: 7;
       min-height: 84px;
       padding: 18px 24px;
       display: flex;
@@ -165,6 +178,7 @@
       justify-content: space-between;
       gap: 16px;
       border-bottom: 1px solid var(--line);
+      background: rgba(17,22,38,.96);
     }
 
     .chat-header h2 { margin: 0; font-size: 1.04rem; }
@@ -181,11 +195,17 @@
     .leave-btn:hover { color: var(--text); background: rgba(255,255,255,.05); }
 
     .messages {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
       min-height: 0;
       padding: 26px 24px 18px;
-      overflow-y: auto;
+      overflow-x: hidden;
+      overflow-y: scroll;
       overscroll-behavior: contain;
-      scrollbar-gutter: stable;
+      touch-action: pan-y;
+      scrollbar-gutter: stable both-edges;
       scrollbar-width: auto;
       scrollbar-color: #475467 rgba(255,255,255,.025);
     }
@@ -305,10 +325,41 @@
 
     .jump-latest[hidden] { display: none; }
 
+    .history-nav {
+      position: absolute;
+      top: 50%;
+      right: 18px;
+      z-index: 8;
+      display: grid;
+      gap: 7px;
+      transform: translateY(-50%);
+    }
+
+    .history-nav button {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      color: var(--text);
+      background: rgba(29,41,57,.94);
+      box-shadow: 0 8px 24px rgba(0,0,0,.28);
+      font-size: 1rem;
+      font-weight: 900;
+      transition: opacity .15s ease, transform .15s ease;
+    }
+
+    .history-nav button:hover:not(:disabled) { transform: scale(1.06); }
+    .history-nav button:disabled { cursor: default; opacity: .25; }
+
     .composer-wrap {
       position: relative;
+      z-index: 9;
+      flex: 0 0 auto;
       padding: 14px 20px 20px;
       border-top: 1px solid var(--line);
+      background: rgba(17,22,38,.98);
     }
 
     .composer {
@@ -486,15 +537,18 @@
     .toast.show { transform: translate(-50%, 0); opacity: 1; }
 
     @media (max-width: 760px) {
-      body { overflow: auto; }
-      .shell { width: 100%; height: 100dvh; margin: 0; grid-template-columns: 1fr; border: 0; border-radius: 0; }
+      body { overflow: hidden; }
+      .shell { width: 100%; height: 100dvh; max-height: none; min-height: 0; margin: 0; grid-template-columns: 1fr; border: 0; border-radius: 0; }
       .sidebar { display: none; }
+      .chat { height: 100dvh; min-height: 0; grid-template-rows: 72px minmax(0, 1fr) auto; }
       .chat-header { min-height: 72px; padding: 14px 16px; }
       .messages { padding: 20px 14px 12px; }
       .message-block { max-width: 88%; }
       .composer-wrap { padding: 10px 12px 14px; }
       .sticker-picker { left: 12px; }
       .jump-latest { right: 16px; bottom: 96px; }
+      .history-nav { right: 9px; }
+      .history-nav button { width: 34px; height: 34px; border-radius: 11px; }
       .join-card { padding: 26px 22px; }
     }
   </style>
@@ -532,6 +586,11 @@
           <div class="welcome-icon">•••</div>
           <p><strong>A conversa começa aqui.</strong><br>Entre com seu nome e envie a primeira mensagem.</p>
         </div>
+      </div>
+
+      <div class="history-nav" id="historyNav" aria-label="Navegação do histórico">
+        <button id="historyTop" type="button" aria-label="Ir para o início da conversa" title="Início da conversa">↑</button>
+        <button id="historyBottom" type="button" aria-label="Ir para o final da conversa" title="Final da conversa">↓</button>
       </div>
 
       <button class="jump-latest" id="jumpLatest" type="button" hidden>Mensagens recentes</button>
@@ -608,6 +667,8 @@
     const stickerPicker = $('#stickerPicker');
     const stickerGrid = $('#stickerGrid');
     const jumpLatest = $('#jumpLatest');
+    const historyTop = $('#historyTop');
+    const historyBottom = $('#historyBottom');
     const leaveBtn = $('#leaveBtn');
     const toast = $('#toast');
 
@@ -710,6 +771,13 @@
       jumpLatest.hidden = true;
     }
 
+    function updateHistoryControls() {
+      const maxScroll = Math.max(0, messagesEl.scrollHeight - messagesEl.clientHeight);
+      const hasHistory = maxScroll > 4;
+      historyTop.disabled = !hasHistory || messagesEl.scrollTop <= 4;
+      historyBottom.disabled = !hasHistory || messagesEl.scrollTop >= maxScroll - 4;
+    }
+
     function addMessage(message) {
       if (state.messages.has(message.id)) return;
       state.messages.set(message.id, true);
@@ -756,6 +824,7 @@
       } else {
         jumpLatest.hidden = false;
       }
+      requestAnimationFrame(updateHistoryControls);
     }
 
     function renderState(payload) {
@@ -895,10 +964,20 @@
 
     leaveBtn.addEventListener('click', leave);
     jumpLatest.addEventListener('click', scrollToLatest);
+    historyTop.addEventListener('click', () => {
+      messagesEl.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    historyBottom.addEventListener('click', scrollToLatest);
     messagesEl.addEventListener('scroll', () => {
       const nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 80;
       if (nearBottom) jumpLatest.hidden = true;
+      updateHistoryControls();
     });
+    messagesEl.addEventListener('wheel', event => {
+      const before = messagesEl.scrollTop;
+      messagesEl.scrollTop += event.deltaY;
+      if (messagesEl.scrollTop !== before) event.preventDefault();
+    }, { passive: false });
     stickerBtn.addEventListener('click', () => {
       const willOpen = stickerPicker.hidden;
       stickerPicker.hidden = !willOpen;
@@ -919,6 +998,30 @@
 
     renderPeople([]);
     renderStickerPicker();
+    updateHistoryControls();
+    new ResizeObserver(updateHistoryControls).observe(messagesEl);
+    /* LAYOUT_TEST_START */
+    if (location.hash === '#layout-test') {
+      joinOverlay.classList.add('hidden');
+      messageInput.disabled = false;
+      sendBtn.disabled = false;
+      stickerBtn.disabled = false;
+      const base = Date.now() - 90 * 60000;
+      for (let i = 1; i <= 80; i++) {
+        addMessage({
+          id: `layout-${i}`,
+          client_id: i % 2 ? state.clientId : 'layout-visitor',
+          name: i % 2 ? 'Você' : 'Visitante',
+          text: `Mensagem de teste número ${i} para validar a rolagem do histórico.`,
+          type: i % 13 === 0 ? 'sticker' : 'text',
+          sticker_id: i % 13 === 0 ? 'uau' : null,
+          created_at: new Date(base + i * 60000).toISOString()
+        });
+      }
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      updateHistoryControls();
+    }
+    /* LAYOUT_TEST_END */
     if (state.name) nameInput.select(); else nameInput.focus();
   </script>
 </body>
