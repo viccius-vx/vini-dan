@@ -36,9 +36,9 @@ const translations = {
 };
 
 const books = {
-  1: { title: "book1Title", type: "book1Type", description: "book1Description", learn: "learn1", file: "assets/pdfs/alemao-facil-para-iniciantes.pdf", reader: "reader.html?book=1" },
-  2: { title: "book2Title", type: "book2Type", description: "book2Description", learn: "learn2", file: "assets/pdfs/alemao-no-dia-a-dia.pdf", reader: "reader.html?book=2" },
-  3: { title: "book3Title", type: "book3Type", description: "book3Description", learn: "learn3", file: "assets/pdfs/gramatica-e-vocabulario.pdf", reader: "reader.html?book=3" }
+  1: { title: "book1Title", type: "book1Type", description: "book1Description", learn: "learn1", file: "assets/pdfs/alemao-facil-para-iniciantes.pdf?v=7a849ad", reader: "reader.html?book=1" },
+  2: { title: "book2Title", type: "book2Type", description: "book2Description", learn: "learn2", file: "assets/pdfs/alemao-no-dia-a-dia.pdf?v=7a849ad", reader: "reader.html?book=2" },
+  3: { title: "book3Title", type: "book3Type", description: "book3Description", learn: "learn3", file: "assets/pdfs/gramatica-e-vocabulario.pdf?v=7a849ad", reader: "reader.html?book=3" }
 };
 
 let language = "pt";

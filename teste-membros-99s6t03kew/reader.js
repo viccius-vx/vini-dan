@@ -1,9 +1,9 @@
-pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdfjs/pdf.worker.min.js";
+pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdfjs/pdf.worker.min.js?v=7a849ad";
 
 const library = {
-  1: { title: "Alemão fácil para principiantes", file: "assets/pdfs/alemao-facil-para-iniciantes.pdf", chapters: [[2, "Como usar este livro"], [3, "Sons e ortografia"], [12, "Vocabulário essencial"], [22, "Primeiras frases"], [32, "Verbos fundamentais"], [42, "Comunicação básica"], [52, "Revisão e prática"]] },
-  2: { title: "Fale alemão no dia a dia", file: "assets/pdfs/alemao-no-dia-a-dia.pdf", chapters: [[2, "Como usar este livro"], [3, "Frases de sobrevivência"], [7, "Chegadas e transporte"], [17, "Hotel e hospedagem"], [27, "Restaurantes e cafés"], [37, "Compras e serviços"], [47, "Trabalho e vida social"], [57, "Revisão prática"]] },
-  3: { title: "Gramática e vocabulário de alemão na prática", file: "assets/pdfs/gramatica-e-vocabulario.pdf", chapters: [[2, "Plano de estudo"], [3, "Estrutura da frase"], [4, "Artigos e substantivos"], [15, "Ordem das palavras"], [25, "Casos do alemão"], [30, "Preposições"], [36, "Falando do passado"], [44, "Adjetivos e conectores"], [54, "Vocabulário e testes"]] }
+  1: { title: "Alemão fácil para principiantes", file: "assets/pdfs/alemao-facil-para-iniciantes.pdf?v=7a849ad", chapters: [[2, "Como usar este livro"], [3, "Sons e ortografia"], [12, "Vocabulário essencial"], [22, "Primeiras frases"], [32, "Verbos fundamentais"], [42, "Comunicação básica"], [52, "Revisão e prática"]] },
+  2: { title: "Fale alemão no dia a dia", file: "assets/pdfs/alemao-no-dia-a-dia.pdf?v=7a849ad", chapters: [[2, "Como usar este livro"], [3, "Frases de sobrevivência"], [7, "Chegadas e transporte"], [17, "Hotel e hospedagem"], [27, "Restaurantes e cafés"], [37, "Compras e serviços"], [47, "Trabalho e vida social"], [57, "Revisão prática"]] },
+  3: { title: "Gramática e vocabulário de alemão na prática", file: "assets/pdfs/gramatica-e-vocabulario.pdf?v=7a849ad", chapters: [[2, "Plano de estudo"], [3, "Estrutura da frase"], [4, "Artigos e substantivos"], [15, "Ordem das palavras"], [25, "Casos do alemão"], [30, "Preposições"], [36, "Falando do passado"], [44, "Adjetivos e conectores"], [54, "Vocabulário e testes"]] }
 };
 
 const params = new URLSearchParams(location.search);
