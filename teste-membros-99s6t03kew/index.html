@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071a33">
+  <title>Alemão para iniciantes — Área de membros</title>
+  <meta name="description" content="Sua biblioteca privada para aprender alemão passo a passo.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true">
+    <symbol id="icon-grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H11v17H7.5A3.5 3.5 0 0 0 4 22zM20 5.5A3.5 3.5 0 0 0 16.5 2H13v17h3.5A3.5 3.5 0 0 1 20 22z"/></symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 3.6 2.1c-.9.5-1.3 1-1.3 1.9M12 17h.01"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-message" viewBox="0 0 24 24"><path d="M4 5h16v12H8l-4 4z"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#top" aria-label="Alemão para iniciantes">
+        <span class="brand-mark">A</span>
+        <span class="brand-copy"><strong>Alemão</strong><small>para iniciantes</small></span>
+      </a>
+
+      <nav class="side-nav" aria-label="Navegação principal">
+        <a class="nav-link active" href="#top"><svg><use href="#icon-grid"/></svg><span data-i18n="navHome">Início</span></a>
+        <a class="nav-link" href="#library"><svg><use href="#icon-book"/></svg><span data-i18n="navLibrary">Minha biblioteca</span><span class="nav-count">3</span></a>
+        <a class="nav-link" href="#support"><svg><use href="#icon-help"/></svg><span data-i18n="navHelp">Ajuda</span></a>
+      </nav>
+
+      <div class="sidebar-card">
+        <span class="eyebrow" data-i18n="progressLabel">Seu progresso</span>
+        <div class="sidebar-progress"><strong id="sidebar-progress-value">0%</strong><span data-i18n="progressText">da coleção</span></div>
+        <div class="progress-track"><span id="sidebar-progress-bar"></span></div>
+        <p id="sidebar-progress-caption" data-i18n="progressCaption">Comece seu primeiro livro hoje.</p>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="avatar">ME</span>
+        <span><strong data-i18n="memberSpace">Área de membros</strong><small data-i18n="memberLabel">Acesso pessoal</small></span>
+        <button class="icon-button" type="button" aria-label="Opções">•••</button>
+      </div>
+    </aside>
+
+    <div class="page">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menu-button" type="button" aria-label="Abrir o menu"><svg><use href="#icon-menu"/></svg></button>
+        <div class="mobile-brand">Alemão <em>para iniciantes</em></div>
+        <div class="topbar-context">
+          <span class="context-mark">A</span>
+          <div class="context-copy">
+            <small>Área de membros</small>
+            <strong>Coleção de alemão</strong>
+          </div>
+          <span class="context-divider" aria-hidden="true"></span>
+          <span class="context-meta"><b>3</b> livros disponíveis</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="library-search" id="library-search" type="button"><svg><use href="#icon-search"/></svg><span>Buscar nos livros</span><kbd>/</kbd></button>
+          <span class="language-picker" aria-label="Idioma da área de membros">
+            <svg><use href="#icon-globe"/></svg>
+            <strong>Português</strong>
+          </span>
+          <button class="support-link" type="button" data-scroll="support"><svg><use href="#icon-message"/></svg><span data-i18n="contact">Fale conosco</span></button>
+          <span class="top-avatar">ME</span>
+        </div>
+      </header>
+
+      <main id="top">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <span class="status-pill"><span></span><span data-i18n="accessActive">Acesso ativo</span></span>
+            <p class="hero-kicker" data-i18n="heroKicker">Sua coleção privada</p>
+            <h1 id="hero-title" data-i18n="heroTitle">Aprenda alemão.<br><em>No seu ritmo.</em></h1>
+            <p class="hero-description" data-i18n="heroDescription">Três guias complementares para construir uma base sólida, falar com confiança e evoluir todos os dias.</p>
+            <div class="hero-actions">
+              <a class="primary-button" href="reader.html?book=1"><span data-i18n="readNow">Ler agora</span><svg><use href="#icon-arrow"/></svg></a>
+              <a class="text-link" href="#library"><span data-i18n="viewCollection">Ver a coleção</span><span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="hero-meta">
+              <span><svg><use href="#icon-book"/></svg><b>3</b> <span data-i18n="digitalBooks">livros digitais</span></span>
+              <span><svg><use href="#icon-book"/></svg><b>180</b> páginas de conteúdo</span>
+              <span><svg><use href="#icon-download"/></svg><span data-i18n="lifetimeAccess">Acesso ilimitado</span></span>
+            </div>
+          </div>
+          <div class="hero-art" aria-label="Coleção de três livros de alemão">
+            <div class="hero-glow"></div>
+            <div class="hero-book-stack">
+              <img class="hero-book hero-book-one" src="assets/images/livro-alemao-facil.png" alt="Livro Alemão fácil para principiantes">
+              <img class="hero-book hero-book-two" src="assets/images/livro-alemao-dia-a-dia.png" alt="Livro Fale alemão no dia a dia">
+              <img class="hero-book hero-book-three" src="assets/images/livro-gramatica-vocabulario.png" alt="Livro Gramática e vocabulário de alemão na prática">
+            </div>
+            <div class="hero-note"><span>01</span><p><strong data-i18n="recommendedStart">Comece por este volume</strong><small data-i18n="recommendedBook">Alemão fácil para principiantes</small></p></div>
+          </div>
+        </section>
+
+        <section class="resume-card" id="resume-card" hidden aria-labelledby="resume-title">
+          <div class="resume-icon"><svg><use href="#icon-book"/></svg></div>
+          <div class="resume-copy"><p class="section-kicker">Sua última leitura</p><h2 id="resume-title">Continue de onde parou</h2><span id="resume-description">Última página acessada</span></div>
+          <div class="resume-progress"><span id="resume-page-label">Página 1 de 60</span><div><i id="resume-progress-bar"></i></div></div>
+          <a class="resume-button" id="resume-button" href="reader.html?book=1"><span>Continuar leitura</span><svg><use href="#icon-arrow"/></svg></a>
+        </section>
+
+        <section class="journey" aria-labelledby="journey-title">
+          <div class="section-heading compact-heading">
+            <div><p class="section-kicker" data-i18n="journeyKicker">Sua jornada</p><h2 id="journey-title" data-i18n="journeyTitle">Um caminho simples, passo a passo</h2></div>
+            <p data-i18n="journeyDescription">Siga a ordem recomendada ou explore os assuntos de acordo com suas necessidades.</p>
+          </div>
+          <div class="journey-steps">
+            <article><span class="step-number">01</span><div><strong data-i18n="step1Title">Construir a base</strong><p data-i18n="step1Text">Pronúncia, palavras essenciais e primeiras frases.</p></div><span class="step-state" data-step-state="1" data-i18n="notStarted">Começar</span></article>
+            <article><span class="step-number">02</span><div><strong data-i18n="step2Title">Falar no dia a dia</strong><p data-i18n="step2Text">Diálogos úteis para situações reais.</p></div><span class="step-state" data-step-state="2" data-i18n="notStarted">Começar</span></article>
+            <article><span class="step-number">03</span><div><strong data-i18n="step3Title">Consolidar o aprendizado</strong><p data-i18n="step3Text">Gramática clara, vocabulário e exercícios práticos.</p></div><span class="step-state" data-step-state="3" data-i18n="notStarted">Começar</span></article>
+          </div>
+        </section>
+
+        <section class="library" id="library" aria-labelledby="library-title">
+          <div class="section-heading">
+            <div><p class="section-kicker" data-i18n="libraryKicker">Minha biblioteca</p><h2 id="library-title" data-i18n="libraryTitle">Os três livros da sua coleção</h2></div>
+            <p data-i18n="libraryDescription">Baixe seus guias, consulte o conteúdo e mantenha seu progresso atualizado.</p>
+          </div>
+
+          <div class="book-grid">
+            <article class="book-card" data-book="1">
+              <div class="book-visual visual-blue">
+                <span class="book-number">01</span>
+                <img src="assets/images/livro-alemao-facil.png" alt="Capa do livro Alemão fácil para principiantes">
+              </div>
+              <div class="book-content">
+                <div class="book-status"><span data-i18n="book1Type">Guia essencial</span><button class="status-toggle" type="button" data-progress="1" data-i18n="markComplete">Marcar como lido</button></div>
+                <h3 data-i18n="book1Title">Alemão fácil para principiantes</h3>
+                <p data-i18n="book1Description">Aprenda as bases passo a passo e construa suas primeiras frases com segurança.</p>
+                <div class="book-meta"><span><svg><use href="#icon-book"/></svg><span data-i18n="pdfGuide">Guia em PDF</span></span><span><svg><use href="#icon-clock"/></svg><span>60 páginas</span></span></div>
+                <div class="book-actions">
+                  <a class="read-button" href="reader.html?book=1"><span data-i18n="readNow">Ler agora</span><svg><use href="#icon-arrow"/></svg></a>
+                  <div class="book-secondary-actions"><button class="secondary-button" type="button" data-book-open="1" data-i18n="viewDetails">Ver detalhes</button><a class="download-button" href="assets/pdfs/alemao-facil-para-iniciantes.pdf" download data-download="1"><svg><use href="#icon-download"/></svg><span data-i18n="downloadPdf">Baixar PDF</span></a></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="book-card" data-book="2">
+              <div class="book-visual visual-red">
+                <span class="book-number">02</span>
+                <img src="assets/images/livro-alemao-dia-a-dia.png" alt="Capa do livro Fale alemão no dia a dia">
+              </div>
+              <div class="book-content">
+                <div class="book-status"><span data-i18n="book2Type">Guia prático</span><button class="status-toggle" type="button" data-progress="2" data-i18n="markComplete">Marcar como lido</button></div>
+                <h3 data-i18n="book2Title">Fale alemão no dia a dia</h3>
+                <p data-i18n="book2Description">Conversas práticas para viagens, trabalho e situações reais do cotidiano.</p>
+                <div class="book-meta"><span><svg><use href="#icon-book"/></svg><span data-i18n="pdfGuide">Guia em PDF</span></span><span><svg><use href="#icon-clock"/></svg><span>60 páginas</span></span></div>
+                <div class="book-actions">
+                  <a class="read-button" href="reader.html?book=2"><span data-i18n="readNow">Ler agora</span><svg><use href="#icon-arrow"/></svg></a>
+                  <div class="book-secondary-actions"><button class="secondary-button" type="button" data-book-open="2" data-i18n="viewDetails">Ver detalhes</button><a class="download-button" href="assets/pdfs/alemao-no-dia-a-dia.pdf" download data-download="2"><svg><use href="#icon-download"/></svg><span data-i18n="downloadPdf">Baixar PDF</span></a></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="book-card" data-book="3">
+              <div class="book-visual visual-charcoal">
+                <span class="book-number">03</span>
+                <img src="assets/images/livro-gramatica-vocabulario.png" alt="Capa do livro Gramática e vocabulário de alemão na prática">
+              </div>
+              <div class="book-content">
+                <div class="book-status"><span data-i18n="book3Type">Caderno de exercícios</span><button class="status-toggle" type="button" data-progress="3" data-i18n="markComplete">Marcar como lido</button></div>
+                <h3 data-i18n="book3Title">Gramática e vocabulário de alemão na prática</h3>
+                <p data-i18n="book3Description">Artigos, casos, ordem das palavras e vocabulário explicados de forma simples.</p>
+                <div class="book-meta"><span><svg><use href="#icon-book"/></svg><span data-i18n="pdfGuide">Guia em PDF</span></span><span><svg><use href="#icon-clock"/></svg><span>60 páginas</span></span></div>
+                <div class="book-actions">
+                  <a class="read-button" href="reader.html?book=3"><span data-i18n="readNow">Ler agora</span><svg><use href="#icon-arrow"/></svg></a>
+                  <div class="book-secondary-actions"><button class="secondary-button" type="button" data-book-open="3" data-i18n="viewDetails">Ver detalhes</button><a class="download-button" href="assets/pdfs/gramatica-e-vocabulario.pdf" download data-download="3"><svg><use href="#icon-download"/></svg><span data-i18n="downloadPdf">Baixar PDF</span></a></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="support" id="support">
+          <div class="support-icon"><svg><use href="#icon-help"/></svg></div>
+          <div><p class="section-kicker" data-i18n="supportKicker">Precisa de ajuda?</p><h2 data-i18n="supportTitle">Estamos aqui para ajudar.</h2><p data-i18n="supportText">Problemas com um download ou alguma dúvida sobre o acesso? Consulte as respostas rápidas ou fale com nossa equipe.</p></div>
+          <div class="support-actions"><button class="secondary-button light" type="button" data-i18n="faq">Dúvidas frequentes</button><a class="primary-button small" href="mailto:support@example.com"><span data-i18n="contactSupport">Falar com o suporte</span><svg><use href="#icon-arrow"/></svg></a></div>
+        </section>
+      </main>
+
+      <footer><span>© 2026 Alemão para iniciantes</span><span data-i18n="footerAccess">Área privada exclusiva para membros</span></footer>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Navegação móvel">
+    <a href="#top" class="active"><svg><use href="#icon-grid"/></svg><span data-i18n="navHome">Início</span></a>
+    <a href="#library"><svg><use href="#icon-book"/></svg><span data-i18n="navLibraryShort">Biblioteca</span></a>
+    <a href="#support"><svg><use href="#icon-help"/></svg><span data-i18n="navHelp">Ajuda</span></a>
+  </nav>
+
+  <div class="modal-backdrop" id="book-modal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close icon-button" type="button" aria-label="Fechar"><svg><use href="#icon-close"/></svg></button>
+      <div class="modal-number" id="modal-number">01</div>
+      <p class="section-kicker" id="modal-type"></p>
+      <h2 id="modal-title"></h2>
+      <p class="modal-description" id="modal-description"></p>
+      <h3 data-i18n="youWillLearn">Neste guia, você vai:</h3>
+      <ul id="modal-list"></ul>
+      <div class="modal-actions"><a class="primary-button" id="modal-read" href="#"><span data-i18n="readNow">Ler agora</span><svg><use href="#icon-arrow"/></svg></a><a class="secondary-button modal-download" id="modal-download" href="#" download><span data-i18n="downloadPdf">Baixar PDF</span><svg><use href="#icon-download"/></svg></a><button class="modal-complete" type="button" id="modal-complete"><span data-i18n="markComplete">Marcar como lido</span></button></div>
+      <p class="file-note"><span></span><span data-i18n="fileNote">Arquivo digital • Acesso permanente</span></p>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="search-backdrop" id="search-modal" aria-hidden="true">
+    <section class="search-dialog" role="dialog" aria-modal="true" aria-labelledby="search-title">
+      <button class="search-close" id="search-close" type="button" aria-label="Fechar busca"><svg><use href="#icon-close"/></svg></button>
+      <p class="section-kicker">Toda a sua biblioteca</p>
+      <h2 id="search-title">O que você quer aprender?</h2>
+      <label class="search-field"><svg><use href="#icon-search"/></svg><input id="search-input" type="search" placeholder="Busque uma palavra, assunto ou expressão..." autocomplete="off"><kbd>ESC</kbd></label>
+      <p class="search-summary" id="search-summary">Pesquise nas 180 páginas dos seus três livros.</p>
+      <div class="search-results" id="search-results"></div>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
